@@ -1,7 +1,4 @@
-use rand::{
-    distributions::{Alphanumeric, Uniform},
-    Rng,
-};
+use rand::{distr::Alphanumeric, RngExt};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use ts_rs::TS;
@@ -31,7 +28,7 @@ impl fmt::Display for UserId {
 impl ReconnectToken {
     pub fn new() -> Self {
         Self(
-            rand::thread_rng()
+            rand::rng()
                 .sample_iter(&Alphanumeric)
                 .take(16)
                 .map(char::from)
@@ -42,12 +39,7 @@ impl ReconnectToken {
 
 impl RoomId {
     pub fn new() -> Self {
-        Self(
-            rand::thread_rng()
-                .sample_iter(&Uniform::new_inclusive('A', 'Z'))
-                .take(4)
-                .map(char::from)
-                .collect(),
-        )
+        let mut rng = rand::rng();
+        Self((0..4).map(|_| rng.random_range('A'..='Z')).collect())
     }
 }

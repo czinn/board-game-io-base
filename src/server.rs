@@ -23,14 +23,14 @@ impl<T: Game> Server<T> {
     async fn accept_connection(peer: SocketAddr, stream: TcpStream, rooms: Rooms<T>) {
         if let Err(e) = Self::handle_connection(peer, stream, rooms).await {
             match e {
-                Error::ConnectionClosed | Error::Protocol(_) | Error::Utf8 => (),
+                Error::ConnectionClosed | Error::Protocol(_) | Error::Utf8(_) => (),
                 err => eprintln!("Error processing connection: {}", err),
             }
         }
     }
 
     async fn handle_connection(peer: SocketAddr, stream: TcpStream, rooms: Rooms<T>) -> Result<()> {
-        let ws_stream = accept_async(stream).await.expect("Failed to accept");
+        let ws_stream = accept_async(stream).await?;
 
         println!("New WebSocket connection: {}", peer);
 
